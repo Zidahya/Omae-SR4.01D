@@ -22,6 +22,7 @@ import {
   formatWoundModifier,
 } from '../utils/vitals'
 import { formatNuyen } from '../utils/format'
+import { QuickPoolsCard } from './QuickPoolsCard'
 
 interface VitalsPanelProps {
   character: Character
@@ -597,6 +598,22 @@ export function VitalsPanel({
           />
         </div>
       </section>
+
+      {/* 6. Schnellzugriff-Würfelpools */}
+      <QuickPoolsCard
+        quickPools={character.quickPools ?? []}
+        totalWoundModifier={totalWoundMod}
+        onChangePools={(nextPools) =>
+          onUpdateCharacter({
+            ...character,
+            quickPools: nextPools,
+            meta: {
+              ...character.meta,
+              updatedAt: new Date().toISOString(),
+            },
+          })
+        }
+      />
     </aside>
   )
 }

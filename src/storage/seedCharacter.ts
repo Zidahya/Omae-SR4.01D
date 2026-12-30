@@ -29,6 +29,7 @@ export function createDefaultCharacter(name = 'Neuer Runner'): Character {
     },
     logbook: [],
     validationOverrides: [],
+    quickPools: [],
     modulesData: {},
   }
 }
@@ -98,7 +99,147 @@ export function createDemoCharacter(): Character {
       },
     ],
     validationOverrides: [],
+    quickPools: [
+      {
+        id: 'qp_demo_1',
+        name: 'Wahrnehmung',
+        pool: 9,
+      },
+      {
+        id: 'qp_demo_2',
+        name: 'Ausweichen',
+        pool: 8,
+      },
+    ],
     modulesData: {
+      attributes: {
+        items: [
+          { key: 'KON', label: 'Konstitution', base: 3 },
+          { key: 'GES', label: 'Geschicklichkeit', base: 5, augmented: 6 },
+          { key: 'REA', label: 'Reaktion', base: 4 },
+          { key: 'STR', label: 'Stärke', base: 3 },
+          { key: 'CHA', label: 'Charisma', base: 4 },
+          { key: 'INT', label: 'Intuition', base: 5 },
+          { key: 'LOG', label: 'Logik', base: 4 },
+          { key: 'WIL', label: 'Willenskraft', base: 4 },
+          { key: 'EDG', label: 'Edge', base: 4 },
+          { key: 'ESS', label: 'Essenz', base: 5.4 },
+          { key: 'MAG', label: 'Magie', base: 0 },
+          { key: 'RES', label: 'Resonanz', base: 0 },
+        ],
+        initiativePasses: 1,
+      },
+      skills: {
+        groups: [
+          { id: 'sg_demo_stealth', name: 'Heimlichkeit', rating: 4 },
+          { id: 'sg_demo_athletics', name: 'Athletik', rating: 2 },
+        ],
+        items: [
+          {
+            id: 'sk_demo_infil',
+            name: 'Infiltration',
+            groupId: 'sg_demo_stealth',
+            rating: 4,
+            linkedAttribute: 'GES',
+          },
+          {
+            id: 'sk_demo_disguise',
+            name: 'Verkleiden',
+            groupId: 'sg_demo_stealth',
+            rating: 4,
+            linkedAttribute: 'INT',
+          },
+          {
+            id: 'sk_demo_climbing',
+            name: 'Klettern',
+            groupId: 'sg_demo_athletics',
+            rating: 2,
+            linkedAttribute: 'STR',
+          },
+          {
+            id: 'sk_demo_running',
+            name: 'Laufen',
+            groupId: 'sg_demo_athletics',
+            rating: 2,
+            linkedAttribute: 'STR',
+          },
+          {
+            id: 'sk_demo_perception',
+            name: 'Wahrnehmung',
+            rating: 4,
+            linkedAttribute: 'INT',
+          },
+          {
+            id: 'sk_demo_dodge',
+            name: 'Ausweichen',
+            rating: 4,
+            linkedAttribute: 'REA',
+          },
+          {
+            id: 'sk_demo_pistols',
+            name: 'Pistolen',
+            rating: 3,
+            linkedAttribute: 'GES',
+            specialization: 'Halbautomatik',
+          },
+          {
+            id: 'sk_demo_hacking',
+            name: 'Hacking',
+            rating: 0,
+            linkedAttribute: 'LOG',
+          },
+        ],
+      },
+      cyberBioware: {
+        items: [
+          {
+            id: 'imp_demo_1',
+            name: 'Bild- & Audioverbindung',
+            category: 'CYBERWARE',
+            grade: 'ALPHA',
+            essenceCost: 0.5,
+            effect: 'Interne Schnittstelle für visuelle/akustische Daten.',
+          },
+          {
+            id: 'imp_demo_2',
+            name: 'Muskelstraffung',
+            category: 'BIOWARE',
+            grade: 'STANDARD',
+            rating: 1,
+            essenceCost: 0.2,
+            effect: '+1 GES (im Attributwert bereits berücksichtigt).',
+          },
+        ],
+      },
+      matrix: {
+        commlink: {
+          name: 'Hermes Ikon (Beispiel)',
+          os: 'Novatech Navi',
+          system: 3,
+          firewall: 3,
+          response: 3,
+          signal: 3,
+        },
+        programs: [
+          { id: 'prg_demo_1', name: 'Analyse', rating: 3, type: 'UTILITY', active: true },
+          { id: 'prg_demo_2', name: 'Schmöker', rating: 3, type: 'UTILITY', active: true },
+          { id: 'prg_demo_3', name: 'Ausnutzen', rating: 3, type: 'HACKING', active: false },
+        ],
+        matrixDamage: 0,
+        matrixDamageMax: 10,
+        vrMode: 'AR',
+        drones: [
+          {
+            id: 'drn_demo_1',
+            name: 'Mikro-Aufklärer',
+            sensor: 3,
+            signal: 3,
+            body: 1,
+            status: 'Standby',
+            active: true,
+          },
+        ],
+      },
       dossier: {
         entries: [
           {

@@ -84,4 +84,142 @@ describe('Soft-Validation-Engine', () => {
     const after = getUnacknowledgedIssues(validateCharacter(char))
     expect(after.some((i) => i.ruleId === 'BP_IN_CAREER_MODE')).toBe(false)
   })
+
+  it('meldet ESS <= 0 als VIOLATION und überspringt die Regel ohne gepflegte Attribute', () => {
+    const empty = createDemoCharacter()
+    empty.modulesData = {}
+    expect(validateCharacter(empty).some((i) => i.ruleId === 'ESSENCE_DEPLETED')).toBe(false)
+
+    const char = createDemoCharacter()
+    const data = char.modulesData.attributes as {
+      items: Array<{ key: string; label: string; base: number; augmented?: number }>
+    }
+    data.items = data.items.map((a) => (a.key === 'ESS' ? { ...a, base: 0 } : a))
+
+    const issues = validateCharacter(char)
+    const essIssue = issues.find((i) => i.ruleId === 'ESSENCE_DEPLETED')
+    expect(essIssue?.severity).toBe('VIOLATION')
+    expect(getBadgeSeverity(issues)).toBe('VIOLATION')
+  })
+
+  it('warnt im CREATION-Modus bei Fertigkeit > 6 (inkl. Override) und schweigt im CAREER-Modus', () => {
+    const char = createDemoCharacter()
+    const data = char.modulesData.skills as {
+      groups: Array<{ id: string; name: string; rating: number }>
+      items: Array<{ id: string; name: string; rating: number; linkedAttribute: string }>
+    }
+    data.items.push({ id: 'sk_over', name: 'Athletik', rating: 7, linkedAttribute: 'STR' })
+
+    const creationIssues = getUnacknowledgedIssues(validateCharacter(char))
+    expect(
+      creationIssues.some(
+        (i) =>
+          i.ruleId === 'CREATION_SKILL_OVER_CAP' &&
+          i.targetId === 'sk_over' &&
+          i.severity === 'WARNING',
+      ),
+    ).toBe(true)
+
+    char.validationOverrides.push({
+      id: 'ovr_skill_7',
+      ruleId: 'CREATION_SKILL_OVER_CAP',
+      targetId: 'sk_over',
+      reason: 'Gabe Begabung vom SL erlaubt',
+      createdAt: new Date().toISOString(),
+    })
+    expect(
+      getUnacknowledgedIssues(validateCharacter(char)).some(
+        (i) => i.ruleId === 'CREATION_SKILL_OVER_CAP',
+      ),
+    ).toBe(false)
+
+    char.validationOverrides = []
+    char.mode = 'CAREER'
+    expect(
+      validateCharacter(char).some((i) => i.ruleId === 'CREATION_SKILL_OVER_CAP'),
+    ).toBe(false)
+  })
+
+  it('meldet aufgebrochene Fertigkeitsgruppen als WARNING mit targetId und unterstützt Overrides', () => {
+    const char = createDemoCharacter()
+    expect(
+      getUnacknowledgedIssues(validateCharacter(char)).some(
+        (i) => i.ruleId === 'BROKEN_SKILL_GROUP',
+      ),
+    ).toBe(false)
+
+    const skillsData = char.modulesData.skills as {
+      groups: Array<{ id: string; name: string; rating: number; isBroken?: boolean }>
+      items: Array<{
+        id: string
+        name: string
+        groupId?: string
+        rating: number
+        linkedAttribute: string
+        specialization?: string
+      }>
+    }
+    skillsData.items = skillsData.items.map((item) =>
+      item.id === 'sk_demo_infil' ? { ...item, rating: 5 } : item,
+    )
+
+    const open = getUnacknowledgedIssues(validateCharacter(char))
+    expect(
+      open.some(
+        (i) =>
+          i.ruleId === 'BROKEN_SKILL_GROUP' &&
+          i.targetId === 'sg_demo_stealth' &&
+          i.severity === 'WARNING',
+      ),
+    ).toBe(true)
+
+    char.validationOverrides.push({
+      id: 'ovr_broken_stealth',
+      ruleId: 'BROKEN_SKILL_GROUP',
+      targetId: 'sg_demo_stealth',
+      reason: 'Im Spielverlauf gezielt einzeln gesteigert',
+      createdAt: new Date().toISOString(),
+    })
+
+    expect(
+      getUnacknowledgedIssues(validateCharacter(char)).some(
+        (i) => i.ruleId === 'BROKEN_SKILL_GROUP',
+      ),
+    ).toBe(false)
+  })
+
+  it('meldet ESSENCE_DEPLETED aus cyberBioware-Implantaten auch ohne Attribut-Eintrag', () => {
+    const char = createDemoCharacter()
+    char.modulesData = {
+      cyberBioware: {
+        items: [
+          {
+            id: 'imp_heavy',
+            name: 'Vollausbau',
+            category: 'CYBERWARE',
+            grade: 'STANDARD',
+            essenceCost: 6.2,
+            effect: 'Testüberlauf',
+          },
+        ],
+      },
+    }
+
+    const issues = validateCharacter(char)
+    const ess = issues.find((i) => i.ruleId === 'ESSENCE_DEPLETED')
+    expect(ess?.severity).toBe('VIOLATION')
+    expect(getBadgeSeverity(issues)).toBe('VIOLATION')
+
+    char.validationOverrides.push({
+      id: 'ovr_ess_cyb',
+      ruleId: 'ESSENCE_DEPLETED',
+      reason: 'Cyberzombie-Hausregel',
+      createdAt: new Date().toISOString(),
+    })
+    expect(
+      getUnacknowledgedIssues(validateCharacter(char)).some(
+        (i) => i.ruleId === 'ESSENCE_DEPLETED',
+      ),
+    ).toBe(false)
+  })
 })

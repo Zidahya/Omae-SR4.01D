@@ -42,8 +42,8 @@ export function ModuleSlot({
       aria-label={`Modul-Slot ${slotKey}`}
       className="wireframe-card flex min-h-[420px] flex-col overflow-hidden lg:h-[calc(100dvh-5.25rem)]"
     >
-      {/* Kompakte Slot-Leiste */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-app-border bg-app-surface-muted px-3 py-2">
+      {/* Kompakte, dauerhaft sichtbare Slot-Leiste */}
+      <div className="flex flex-nowrap items-center justify-between gap-2 border-b border-app-border bg-app-surface-muted px-3 py-2">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <span className="shrink-0 rounded border border-app-border bg-app-bg px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-app-text-muted">
             SLOT {slotKey}
@@ -75,7 +75,7 @@ export function ModuleSlot({
 
         <div className="flex shrink-0 items-center gap-1.5">
           {activeModule && (
-            <span className="hidden rounded border border-app-border-subtle px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-app-text-muted sm:inline">
+            <span className="hidden rounded border border-app-border-subtle px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-app-text-muted xl:inline">
               {MODULE_CATEGORY_LABELS[activeModule.category]}
             </span>
           )}

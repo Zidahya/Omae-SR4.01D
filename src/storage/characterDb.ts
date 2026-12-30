@@ -6,15 +6,29 @@ const STORE_NAME = 'characters'
 const FALLBACK_KEY = 'omae_sr4_characters_fallback'
 const PREFS_KEY = 'omae_sr4_ui_prefs'
 
+export interface CharacterSlotAssignment {
+  slotA: string
+  slotB: string
+}
+
 export interface UiPreferences {
   activeCharacterId?: string
   slotAId: string
   slotBId: string
+  slotsByCharacter?: Record<string, CharacterSlotAssignment>
 }
 
 const DEFAULT_PREFS: UiPreferences = {
-  slotAId: 'logbook',
-  slotBId: 'house_rules',
+  slotAId: 'attributes',
+  slotBId: 'skills',
+  slotsByCharacter: {},
+}
+
+function normalizeCharacter(raw: Character): Character {
+  return {
+    ...raw,
+    quickPools: Array.isArray(raw.quickPools) ? raw.quickPools : [],
+  }
 }
 
 function isIndexedDbAvailable(): boolean {
@@ -59,7 +73,7 @@ export async function loadAllCharacters(): Promise<{
   backend: 'indexeddb' | 'localstorage'
 }> {
   if (!isIndexedDbAvailable()) {
-    return { characters: readFallback(), backend: 'localstorage' }
+    return { characters: readFallback().map(normalizeCharacter), backend: 'localstorage' }
   }
 
   try {
@@ -72,9 +86,9 @@ export async function loadAllCharacters(): Promise<{
       request.onerror = () => reject(request.error ?? new Error('Fehler beim Lesen aus IndexedDB.'))
       tx.oncomplete = () => db.close()
     })
-    return { characters, backend: 'indexeddb' }
+    return { characters: characters.map(normalizeCharacter), backend: 'indexeddb' }
   } catch {
-    return { characters: readFallback(), backend: 'localstorage' }
+    return { characters: readFallback().map(normalizeCharacter), backend: 'localstorage' }
   }
 }
 
@@ -129,11 +143,29 @@ export function loadUiPreferences(): UiPreferences {
     const raw = localStorage.getItem(PREFS_KEY)
     if (!raw) return DEFAULT_PREFS
     const parsed = JSON.parse(raw) as Partial<UiPreferences>
+    const slotsByCharacter: Record<string, CharacterSlotAssignment> = {}
+    if (
+      parsed.slotsByCharacter &&
+      typeof parsed.slotsByCharacter === 'object' &&
+      !Array.isArray(parsed.slotsByCharacter)
+    ) {
+      for (const [charId, value] of Object.entries(parsed.slotsByCharacter)) {
+        if (
+          value &&
+          typeof value === 'object' &&
+          typeof value.slotA === 'string' &&
+          typeof value.slotB === 'string'
+        ) {
+          slotsByCharacter[charId] = { slotA: value.slotA, slotB: value.slotB }
+        }
+      }
+    }
     return {
       activeCharacterId:
         typeof parsed.activeCharacterId === 'string' ? parsed.activeCharacterId : undefined,
       slotAId: typeof parsed.slotAId === 'string' ? parsed.slotAId : DEFAULT_PREFS.slotAId,
       slotBId: typeof parsed.slotBId === 'string' ? parsed.slotBId : DEFAULT_PREFS.slotBId,
+      slotsByCharacter,
     }
   } catch {
     return DEFAULT_PREFS

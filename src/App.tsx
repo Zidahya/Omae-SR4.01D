@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Activity, Columns2, PanelRight } from 'lucide-react'
 import type { Character, CurrencyType, LogEntry, ValidationOverride } from './types/character'
 import type { ValidationIssue } from './types/validation'
-import { getVisibleModules } from './modules'
+import { getVisibleModules, getActivePresetId, type ThemePreset } from './modules'
 import {
   getBadgeSeverity,
   getUnacknowledgedIssues,
@@ -14,6 +14,7 @@ import {
   loadUiPreferences,
   saveCharacter,
   saveUiPreferences,
+  type CharacterSlotAssignment,
 } from './storage/characterDb'
 import {
   createDefaultCharacter,
@@ -43,8 +44,11 @@ export function App() {
   const [storageBackend, setStorageBackend] = useState<'indexeddb' | 'localstorage'>('indexeddb')
   const [characters, setCharacters] = useState<Character[]>([])
   const [activeCharacterId, setActiveCharacterId] = useState<string>('')
-  const [slotAId, setSlotAId] = useState<string>('logbook')
-  const [slotBId, setSlotBId] = useState<string>('house_rules')
+  const [slotAId, setSlotAId] = useState<string>('attributes')
+  const [slotBId, setSlotBId] = useState<string>('skills')
+  const [slotsByCharacter, setSlotsByCharacter] = useState<
+    Record<string, CharacterSlotAssignment>
+  >({})
   const [mobileTab, setMobileTab] = useState<MobileTab>('vitals')
 
   const [isValidationOpen, setIsValidationOpen] = useState(false)
@@ -70,13 +74,16 @@ export function App() {
       const activeId =
         nextCharacters.find((c) => c.meta.id === prefs.activeCharacterId)?.meta.id ??
         nextCharacters[0].meta.id
+      const savedSlots = prefs.slotsByCharacter ?? {}
+      const charSlots = savedSlots[activeId]
 
       if (!cancelled) {
         setStorageBackend(backend)
         setCharacters(nextCharacters)
         setActiveCharacterId(activeId)
-        setSlotAId(prefs.slotAId)
-        setSlotBId(prefs.slotBId)
+        setSlotsByCharacter(savedSlots)
+        setSlotAId(charSlots?.slotA ?? prefs.slotAId)
+        setSlotBId(charSlots?.slotB ?? prefs.slotBId)
         setIsLoading(false)
       }
     }
@@ -87,11 +94,20 @@ export function App() {
     }
   }, [])
 
-  // UI-Präferenzen lokal speichern
+  // UI-Präferenzen inkl. charakterbezogener Slot-Belegung lokal speichern
   useEffect(() => {
     if (isLoading || !activeCharacterId) return
-    saveUiPreferences({ activeCharacterId, slotAId, slotBId })
-  }, [isLoading, activeCharacterId, slotAId, slotBId])
+    const nextSlotsByChar: Record<string, CharacterSlotAssignment> = {
+      ...slotsByCharacter,
+      [activeCharacterId]: { slotA: slotAId, slotB: slotBId },
+    }
+    saveUiPreferences({
+      activeCharacterId,
+      slotAId,
+      slotBId,
+      slotsByCharacter: nextSlotsByChar,
+    })
+  }, [isLoading, activeCharacterId, slotAId, slotBId, slotsByCharacter])
 
   // Toast automatisch nach einigen Sekunden ausblenden
   useEffect(() => {
@@ -113,6 +129,11 @@ export function App() {
   const visibleModules = useMemo(
     () => (activeCharacter ? getVisibleModules(activeCharacter) : []),
     [activeCharacter],
+  )
+
+  const activePresetId = useMemo(
+    () => getActivePresetId(slotAId, slotBId),
+    [slotAId, slotBId],
   )
 
   const openIssueCount = getUnacknowledgedIssues(validationIssues).length
@@ -262,10 +283,41 @@ export function App() {
     showToast('ok', 'Modus zurück auf CREATION gesetzt.')
   }
 
+  function applySlotAssignment(nextA: string, nextB: string) {
+    setSlotAId(nextA)
+    setSlotBId(nextB)
+    if (activeCharacterId) {
+      setSlotsByCharacter((prev) => ({
+        ...prev,
+        [activeCharacterId]: { slotA: nextA, slotB: nextB },
+      }))
+    }
+  }
+
+  function handleSelectCharacter(id: string) {
+    if (activeCharacterId) {
+      setSlotsByCharacter((prev) => ({
+        ...prev,
+        [activeCharacterId]: { slotA: slotAId, slotB: slotBId },
+      }))
+    }
+    setActiveCharacterId(id)
+    const saved = slotsByCharacter[id]
+    if (saved) {
+      setSlotAId(saved.slotA)
+      setSlotBId(saved.slotB)
+    }
+  }
+
+  function handleSelectPreset(preset: ThemePreset) {
+    applySlotAssignment(preset.slotA, preset.slotB)
+    if (mobileTab === 'vitals') {
+      setMobileTab('slotA')
+    }
+  }
+
   function handleSwapSlots() {
-    const prevA = slotAId
-    setSlotAId(slotBId)
-    setSlotBId(prevA)
+    applySlotAssignment(slotBId, slotAId)
   }
 
   if (isLoading || !activeCharacter) {
@@ -294,7 +346,9 @@ export function App() {
         characters={characters}
         activeCharacter={activeCharacter}
         storageBackend={storageBackend}
-        onSelectCharacter={setActiveCharacterId}
+        activePresetId={activePresetId}
+        onSelectPreset={handleSelectPreset}
+        onSelectCharacter={handleSelectCharacter}
         onCreateCharacter={handleCreateCharacter}
         onDeleteCharacter={handleDeleteCharacter}
         onExportJson={handleExportJson}
@@ -340,7 +394,7 @@ export function App() {
               character={activeCharacter}
               onUpdateCharacter={handleUpdateCharacter}
               validationIssues={validationIssues}
-              onSelectModule={setSlotAId}
+              onSelectModule={(moduleId) => applySlotAssignment(moduleId, slotBId)}
               onSwapSlots={handleSwapSlots}
             />
           </div>
@@ -354,7 +408,7 @@ export function App() {
               character={activeCharacter}
               onUpdateCharacter={handleUpdateCharacter}
               validationIssues={validationIssues}
-              onSelectModule={setSlotBId}
+              onSelectModule={(moduleId) => applySlotAssignment(slotAId, moduleId)}
               onSwapSlots={handleSwapSlots}
             />
           </div>

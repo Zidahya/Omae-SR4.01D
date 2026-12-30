@@ -4,6 +4,7 @@ import {
   type CharacterMode,
   type CurrencyType,
   type LogEntry,
+  type QuickDicePool,
   type SourceReference,
   type ValidationOverride,
 } from '../types/character'
@@ -66,6 +67,17 @@ function parseValidationOverride(raw: unknown, index: number): ValidationOverrid
     targetId: typeof raw.targetId === 'string' ? raw.targetId : undefined,
     reason: asString(raw.reason, `validationOverrides[${index}].reason`),
     createdAt: asString(raw.createdAt, `validationOverrides[${index}].createdAt`),
+  }
+}
+
+function parseQuickDicePool(raw: unknown, index: number): QuickDicePool {
+  if (!isRecord(raw)) {
+    throw new Error(`Würfelpool #${index + 1} ist kein gültiges Objekt.`)
+  }
+  return {
+    id: asString(raw.id, `quickPools[${index}].id`),
+    name: asString(raw.name, `quickPools[${index}].name`),
+    pool: asFiniteNumber(raw.pool, `quickPools[${index}].pool`),
   }
 }
 
@@ -163,6 +175,14 @@ export function parseCharacterFromJson(rawJson: string): Character {
     parseValidationOverride(item, idx),
   )
 
+  let quickPools: QuickDicePool[] = []
+  if (parsed.quickPools !== undefined && parsed.quickPools !== null) {
+    if (!Array.isArray(parsed.quickPools)) {
+      throw new Error('Das Feld „quickPools“ muss ein Array sein.')
+    }
+    quickPools = parsed.quickPools.map((item, idx) => parseQuickDicePool(item, idx))
+  }
+
   const modulesData = isRecord(parsed.modulesData) ? parsed.modulesData : {}
 
   let careerSnapshot: Character['careerSnapshot']
@@ -182,6 +202,7 @@ export function parseCharacterFromJson(rawJson: string): Character {
     vitals,
     logbook,
     validationOverrides,
+    quickPools,
     modulesData,
     careerSnapshot,
   }

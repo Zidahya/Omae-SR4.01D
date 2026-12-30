@@ -15,12 +15,16 @@ Karrierefokussierter, offline-fähiger Charakter-Begleiter für **Shadowrun 4 (S
 ### Responsives Layout
 
 - **Tablet / Desktop (`>= 1024px`):** 3-Spalten-Layout
-  - **Spalte 1 (Links, fixiert):** Core-Vitalwerte (`CREATION`/`CAREER` inkl. Snapshot-Übergang, Ampel-Validierungs-Badge, Edge-Tracker mit großen Touch-Buttons, Karma/Nuyen + Schnellbuchung, anklickbare 3-Spalten-Zustandsmonitore mit automatischem Wundmodifikator `-1` je 3 Kästchen)
+  - **Spalte 1 (Links, fixiert):** Core-Vitalwerte (`CREATION`/`CAREER` inkl. Snapshot-Übergang, Ampel-Validierungs-Badge, Edge-Tracker mit großen Touch-Buttons, Karma/Nuyen + Schnellbuchung, anklickbare 3-Spalten-Zustandsmonitore mit automatischem Wundmodifikator `-1` je 3 Kästchen sowie **Schnellzugriff-Würfelpools** mit dezentem Wundmodifikator-Hinweis)
   - **Spalte 2 (Slot A) & Spalte 3 (Slot B):** Zwei unabhängige, frei belegbare Modul-Slots mit Tausch-Button (`⇄`)
 - **Smartphone (`< 1024px`):** Einspaltige Ansicht mit Bottom-Tabbar (*Vitalwerte*, *Slot A*, *Slot B*)
 
 ### Eingebaute Starter-Module
 
+- `attributes` – Attribute (2×4-Raster der 8 Kernattribute mit Basis/Mod. & `#4BCFFA`-Delta-Badge, `EDG` synchron mit `vitals.edgeMax`, `ESS`, `INI` inkl. Durchgängen, `MAG / RES`; `modulesData.attributes`)
+- `skills` – Fertigkeiten (Suche, Toggle „Nur gelernte“, einklappbare Fertigkeitsgruppen mit Bruch-Erkennung, Einzelfertigkeiten, Live-Pool & Pin-Button; `modulesData.skills`)
+- `cyber_bioware` – Cyber- & Bioware (Essenz-Übersicht mit automatischer SR4-Essenzregel, getrennte Listen & Essenz-Sync; `modulesData.cyberBioware`)
+- `matrix` – Matrix (Kommlink-Werte, VR-Modus `AR`/`Cold-Sim`/`Hot-Sim`, Matrix-Zustandsmonitor, Programme & Drohnen; `modulesData.matrix`)
 - `logbook` – Transaktions-Logbuch (Karma, Nuyen, BP inkl. Filter, Suche, Buch/Seite-Referenz)
 - `house_rules` – Quittierte Validierungs-Ausnahmen (widerrufbar) + freie Tischregeln unter `modulesData.house_rules`
 - `dossier` – Charakter-Notizen & freie Einträge unter `modulesData.dossier` (ermöglicht direktes Testen des Slot-Wechsels)

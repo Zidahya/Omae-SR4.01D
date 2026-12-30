@@ -1,14 +1,24 @@
+import { attributesModule } from './attributes'
+import { cyberBiowareModule } from './cyberBioware'
 import { DossierModule } from './dossier/DossierModule'
 import { HouseRulesModule } from './houseRules/HouseRulesModule'
 import { LogbookModule } from './logbook/LogbookModule'
-import { registerModule } from './registry'
+import { matrixModule } from './matrix'
+import { ensurePresetPlaceholders, registerModule } from './registry'
+import { skillsModule } from './skills'
 
 /**
  * Registriert alle eingebauten Starter-Module beim App-Start.
- * Zukünftige Detail-Module (Kampf, Magie, Drohnen, Connections, etc.) werden
+ * Zukünftige Detail-Module (Kampf, Magie, Geister, Drohnen, Connections, etc.) werden
  * einfach hier mit `registerModule(...)` ergänzt, ohne die Core-Shell anzupassen.
  */
 export function registerBuiltInModules(): void {
+  registerModule(attributesModule)
+  registerModule(skillsModule)
+  registerModule(cyberBiowareModule)
+  registerModule(matrixModule)
+  ensurePresetPlaceholders()
+
   registerModule({
     id: 'logbook',
     title: 'Transaktions-Logbuch',
@@ -35,10 +45,18 @@ export function registerBuiltInModules(): void {
 }
 
 export {
+  THEME_PRESETS,
+  ensurePresetPlaceholders,
+  getActivePresetId,
   getModuleById,
   getRegisteredModules,
   getVisibleModules,
   registerModule,
   unregisterModule,
 } from './registry'
-export type { SheetModuleDefinition, SheetModuleProps } from './registry'
+export type {
+  SheetModuleDefinition,
+  SheetModuleProps,
+  ThemePreset,
+  ThemePresetId,
+} from './registry'

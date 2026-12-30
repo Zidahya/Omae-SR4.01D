@@ -5,6 +5,18 @@ import type {
   ValidationRule,
   ValidationSeverity,
 } from '../types/validation'
+import {
+  getEffectiveAttribute,
+  readStoredAttributesData,
+} from '../modules/attributes/model'
+import {
+  calculateEssenceSummary,
+  readStoredCyberBiowareData,
+} from '../modules/cyberBioware/model'
+import {
+  isSkillGroupBroken,
+  readStoredSkillsData,
+} from '../modules/skills/model'
 
 const ruleRegistry = new Map<string, ValidationRule>()
 
@@ -207,6 +219,136 @@ const CORE_RULES: ValidationRule[] = [
           originalSeverity: 'WARNING',
           title: 'BP-Buchung im Karrieremodus',
           message: `Der Eintrag „${entry.reason || 'Ohne Grund'}“ (${entry.amount > 0 ? '+' : ''}${entry.amount} BP) wurde nach dem Wechsel in den Karrieremodus gebucht.`,
+        }),
+      )
+    },
+  },
+  {
+    ruleId: 'ESSENCE_DEPLETED',
+    category: 'core',
+    title: 'Essenz-Untergrenze',
+    evaluate: (character) => {
+      const attrData = readStoredAttributesData(character)
+      const attrEss = attrData?.items.find((attr) => attr.key === 'ESS')
+      const cyberData = readStoredCyberBiowareData(character)
+
+      const hasAttrEss = Boolean(attrEss)
+      const hasImplants = Boolean(cyberData && cyberData.items.length > 0)
+      if (!hasAttrEss && !hasImplants) return []
+
+      const attrEssValue = attrEss ? getEffectiveAttribute(attrEss) : undefined
+      const implantRemaining = hasImplants
+        ? calculateEssenceSummary(cyberData!.items, 6).remainingEssence
+        : undefined
+
+      const essValue =
+        implantRemaining !== undefined && attrEssValue !== undefined
+          ? Math.min(implantRemaining, attrEssValue)
+          : implantRemaining ?? attrEssValue!
+
+      if (essValue <= 0) {
+        return [
+          {
+            ruleId: 'ESSENCE_DEPLETED',
+            category: 'core',
+            originalSeverity: 'VIOLATION',
+            title: 'Essenz auf 0 oder darunter',
+            message: `Aktuelle Essenz beträgt ${essValue}. Ein Charakter mit Essenz <= 0 gilt regeltechnisch als nicht mehr lebensfähig – bitte prüfen oder als Hausregel quittieren.`,
+          },
+        ]
+      }
+      return [
+        {
+          ruleId: 'ESSENCE_DEPLETED',
+          category: 'core',
+          originalSeverity: 'OK',
+          title: 'Essenz im gültigen Bereich',
+          message: `Aktuelle Essenz: ${essValue}.`,
+        },
+      ]
+    },
+  },
+  {
+    ruleId: 'CREATION_SKILL_OVER_CAP',
+    category: 'core',
+    title: 'Fertigkeitslimit (CREATION)',
+    evaluate: (character) => {
+      if (character.mode !== 'CREATION') return []
+      const data = readStoredSkillsData(character)
+      if (!data || (data.items.length === 0 && data.groups.length === 0)) return []
+
+      const overCapItems = data.items.filter((skill) => skill.rating > 6)
+      const overCapGroups = data.groups.filter((group) => group.rating > 6)
+      if (overCapItems.length === 0 && overCapGroups.length === 0) {
+        return [
+          {
+            ruleId: 'CREATION_SKILL_OVER_CAP',
+            category: 'core',
+            originalSeverity: 'OK',
+            title: 'Fertigkeiten im Erschaffungs-Limit',
+            message: 'Alle Fertigkeiten und Gruppen liegen bei Stufe 6 oder darunter.',
+          },
+        ]
+      }
+
+      const itemIssues = overCapItems.map(
+        (skill): RawValidationIssue => ({
+          ruleId: 'CREATION_SKILL_OVER_CAP',
+          targetId: skill.id,
+          category: 'core',
+          originalSeverity: 'WARNING',
+          title: 'Fertigkeit über Stufe 6 (CREATION)',
+          message: `Die Fertigkeit „${skill.name}“ hat Stufe ${skill.rating} und liegt damit über dem üblichen Erschaffungs-Limit von 6.`,
+        }),
+      )
+      const groupIssues = overCapGroups.map(
+        (group): RawValidationIssue => ({
+          ruleId: 'CREATION_SKILL_OVER_CAP',
+          targetId: group.id,
+          category: 'core',
+          originalSeverity: 'WARNING',
+          title: 'Fertigkeitsgruppe über Stufe 6 (CREATION)',
+          message: `Die Fertigkeitsgruppe „${group.name}“ hat Stufe ${group.rating} und liegt damit über dem üblichen Erschaffungs-Limit von 6.`,
+        }),
+      )
+
+      return [...groupIssues, ...itemIssues]
+    },
+  },
+  {
+    ruleId: 'BROKEN_SKILL_GROUP',
+    category: 'core',
+    title: 'Fertigkeitsgruppen',
+    evaluate: (character) => {
+      const data = readStoredSkillsData(character)
+      if (!data || data.groups.length === 0) return []
+
+      const brokenGroups = data.groups.filter((group) => {
+        if (group.rating <= 0) return false
+        const members = data.items.filter((item) => item.groupId === group.id)
+        return isSkillGroupBroken(group, members)
+      })
+
+      if (brokenGroups.length === 0) {
+        return [
+          {
+            ruleId: 'BROKEN_SKILL_GROUP',
+            category: 'core',
+            originalSeverity: 'OK',
+            title: 'Fertigkeitsgruppen konsistent',
+            message: 'Keine gesteigerte Fertigkeitsgruppe ist aufgebrochen.',
+          },
+        ]
+      }
+
+      return brokenGroups.map(
+        (group): RawValidationIssue => ({
+          ruleId: 'BROKEN_SKILL_GROUP',
+          targetId: group.id,
+          category: 'core',
+          originalSeverity: 'WARNING',
+          title: 'Fertigkeitsgruppe aufgebrochen',
+          message: `Die gesteigerte Gruppe „${group.name}“ (Stufe ${group.rating}) wurde durch eine abweichende Fertigkeitsstufe oder Spezialisierung aufgebrochen.`,
         }),
       )
     },

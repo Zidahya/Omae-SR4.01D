@@ -63,6 +63,12 @@ export interface CareerSnapshot {
   edgeMaxAtStart: number
 }
 
+export interface QuickDicePool {
+  id: string
+  name: string   // z. B. "Wahrnehmung", "Ausweichen"
+  pool: number   // z. B. 12
+}
+
 /**
  * Vollständiges, JSON-serialisierbares Core-Datenmodell eines SR4-Charakters.
  * Zukünftige Detail-Module speichern ihre Fachdaten isoliert unter `modulesData[moduleId]`.
@@ -74,6 +80,7 @@ export interface Character {
   vitals: CharacterVitals
   logbook: LogEntry[]
   validationOverrides: ValidationOverride[]
+  quickPools?: QuickDicePool[]
   modulesData: Record<string, unknown>
   careerSnapshot?: CareerSnapshot
 }
