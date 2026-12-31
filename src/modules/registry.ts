@@ -1,10 +1,12 @@
-import { createElement, type ComponentType } from 'react'
+import type { ComponentType } from 'react'
 import type { Character } from '../types/character'
 import type { ModuleCategory, ValidationIssue } from '../types/validation'
 import { attributesModule } from './attributes'
 import { cyberBiowareModule } from './cyberBioware'
 import { matrixModule } from './matrix'
 import { skillsModule } from './skills'
+import { spellsModule } from './spells'
+import { summoningModule } from './summoning'
 
 export interface SheetModuleProps {
   character: Character
@@ -59,56 +61,6 @@ export const MODULE_CATEGORY_LABELS: Record<ModuleCategory, string> = {
   social: 'Sozial',
 }
 
-interface PresetModuleMeta {
-  id: string
-  title: string
-  icon: string
-  category: ModuleCategory
-}
-
-const PRESET_PLACEHOLDER_MODULES: readonly PresetModuleMeta[] = [
-  { id: 'spells', title: 'Zauber', icon: 'Sparkles', category: 'magic' },
-  { id: 'summoning', title: 'Beschwörung', icon: 'Flame', category: 'magic' },
-] as const
-
-function createPlaceholderComponent(
-  id: string,
-  title: string,
-): ComponentType<SheetModuleProps> {
-  function PresetPlaceholderModule({ character }: SheetModuleProps) {
-    return createElement(
-      'div',
-      { className: 'wireframe-inset flex flex-col gap-2 p-4' },
-      createElement(
-        'div',
-        { className: 'flex flex-wrap items-center justify-between gap-2' },
-        createElement('h3', { className: 'text-sm font-semibold text-app-text' }, title),
-        createElement(
-          'span',
-          {
-            className:
-              'rounded border border-app-accent/50 bg-app-accent-soft px-2 py-0.5 font-mono text-[11px] text-app-accent',
-          },
-          `Platzhalter · ${id}`,
-        ),
-      ),
-      createElement(
-        'p',
-        { className: 'text-xs leading-relaxed text-app-text-muted' },
-        'Dieses Modul ist bereits in der ModuleRegistry vorbereitet und wird in einem der nächsten Schritte ausgebaut.',
-      ),
-      createElement(
-        'div',
-        { className: 'text-[11px] text-app-text-muted' },
-        `Aktiver Runner: ${character.meta.name}`,
-      ),
-    )
-  }
-
-  PresetPlaceholderModule.displayName = `Placeholder_${id}`
-  return PresetPlaceholderModule
-}
-
 const moduleRegistry = new Map<string, SheetModuleDefinition>()
 
 export function registerModule(definition: SheetModuleDefinition): void {
@@ -120,24 +72,20 @@ export function unregisterModule(id: string): void {
 }
 
 /**
- * Registriert die fertigen Module `attributes`, `skills`, `cyber_bioware` & `matrix`
- * sowie schlanke Platzhalter für die verbleibenden Magie-Preset-Module.
+ * Registriert alle sechs Preset-Module (`attributes`, `skills`, `cyber_bioware`,
+ * `matrix`, `spells` & `summoning`), sofern sie noch nicht in der Registry vorhanden sind.
  */
 export function ensurePresetPlaceholders(): void {
-  for (const mod of [attributesModule, skillsModule, cyberBiowareModule, matrixModule]) {
+  for (const mod of [
+    attributesModule,
+    skillsModule,
+    cyberBiowareModule,
+    matrixModule,
+    spellsModule,
+    summoningModule,
+  ]) {
     if (!moduleRegistry.has(mod.id)) {
       registerModule(mod)
-    }
-  }
-  for (const meta of PRESET_PLACEHOLDER_MODULES) {
-    if (!moduleRegistry.has(meta.id)) {
-      registerModule({
-        id: meta.id,
-        title: meta.title,
-        icon: meta.icon,
-        category: meta.category,
-        component: createPlaceholderComponent(meta.id, meta.title),
-      })
     }
   }
 }

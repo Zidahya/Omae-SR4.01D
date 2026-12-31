@@ -25,6 +25,8 @@ Karrierefokussierter, offline-fähiger Charakter-Begleiter für **Shadowrun 4 (S
 - `skills` – Fertigkeiten (Suche, Toggle „Nur gelernte“, einklappbare Fertigkeitsgruppen mit Bruch-Erkennung, Einzelfertigkeiten, Live-Pool & Pin-Button; `modulesData.skills`)
 - `cyber_bioware` – Cyber- & Bioware (Essenz-Übersicht mit automatischer SR4-Essenzregel, getrennte Listen & Essenz-Sync; `modulesData.cyberBioware`)
 - `matrix` – Matrix (Kommlink-Werte, VR-Modus `AR`/`Cold-Sim`/`Hot-Sim`, Matrix-Zustandsmonitor, Programme & Drohnen; `modulesData.matrix`)
+- `spells` – Zaubersprüche (Info-Leiste `MAGIE`/`TRADITION`/`ENTZUGSWIDERSTAND`, einklappbare Kategorien Kampf/Wahrnehmung/Illusion/Heilung/Manipulation; `modulesData.spells`)
+- `summoning` – Beschwörungen (Kennzahlen-Leiste, aktive & gebundene Geister mit großem `-`/`+` Dienst-Zähler; `modulesData.summoning`)
 - `logbook` – Transaktions-Logbuch (Karma, Nuyen, BP inkl. Filter, Suche, Buch/Seite-Referenz)
 - `house_rules` – Quittierte Validierungs-Ausnahmen (widerrufbar) + freie Tischregeln unter `modulesData.house_rules`
 - `dossier` – Charakter-Notizen & freie Einträge unter `modulesData.dossier` (ermöglicht direktes Testen des Slot-Wechsels)

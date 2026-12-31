@@ -6,10 +6,12 @@ import { LogbookModule } from './logbook/LogbookModule'
 import { matrixModule } from './matrix'
 import { ensurePresetPlaceholders, registerModule } from './registry'
 import { skillsModule } from './skills'
+import { spellsModule } from './spells'
+import { summoningModule } from './summoning'
 
 /**
  * Registriert alle eingebauten Starter-Module beim App-Start.
- * Zukünftige Detail-Module (Kampf, Magie, Geister, Drohnen, Connections, etc.) werden
+ * Zukünftige Detail-Module (Kampf, Ausrüstung, Connections, etc.) werden
  * einfach hier mit `registerModule(...)` ergänzt, ohne die Core-Shell anzupassen.
  */
 export function registerBuiltInModules(): void {
@@ -17,6 +19,8 @@ export function registerBuiltInModules(): void {
   registerModule(skillsModule)
   registerModule(cyberBiowareModule)
   registerModule(matrixModule)
+  registerModule(spellsModule)
+  registerModule(summoningModule)
   ensurePresetPlaceholders()
 
   registerModule({

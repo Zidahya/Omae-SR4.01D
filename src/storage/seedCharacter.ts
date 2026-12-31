@@ -240,6 +240,17 @@ export function createDemoCharacter(): Character {
           },
         ],
       },
+      spells: {
+        meta: {
+          tradition: 'Hermetisch',
+          drainAttributes: 'WIL + LOG',
+          drainPool: 8,
+        },
+        items: [],
+      },
+      summoning: {
+        spirits: [],
+      },
       dossier: {
         entries: [
           {

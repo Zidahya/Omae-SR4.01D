@@ -52,7 +52,7 @@ describe('Module Registry', () => {
   })
 
   it('erlaubt das Überschreiben eines Platzhalters durch ein echtes Modul', () => {
-    expect(getModuleById('spells')?.title).toBe('Zauber')
+    expect(getModuleById('spells')?.title).toBe('Zaubersprüche')
     registerModule({
       id: 'spells',
       title: 'Zauber (Vollmodul)',
