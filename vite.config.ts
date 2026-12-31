@@ -3,9 +3,11 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// Konfiguration für GitHub Pages (base: './') und Offline-Fähigkeit als PWA.
+const BASE_PATH = '/Omae-SR4.01D/'
+
+// Konfiguration für GitHub Pages (https://zidahya.github.io/Omae-SR4.01D/) und Offline-Fähigkeit als PWA.
 export default defineConfig({
-  base: './',
+  base: BASE_PATH,
   plugins: [
     react(),
     tailwindcss(),
@@ -24,8 +26,8 @@ export default defineConfig({
         background_color: '#1E272E',
         display: 'standalone',
         orientation: 'any',
-        start_url: './',
-        scope: './',
+        start_url: BASE_PATH,
+        scope: BASE_PATH,
         icons: [
           {
             src: 'pwa-192x192.png',

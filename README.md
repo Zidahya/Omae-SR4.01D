@@ -8,7 +8,7 @@ Karrierefokussierter, offline-fähiger Charakter-Begleiter für **Shadowrun 4 (S
 
 - **Frontend:** React 19, TypeScript, Vite 8
 - **Styling:** Tailwind CSS v4 (ruhiger Dark-Mode-Wireframe-Look ohne Neon-Effekte oder Schlagschatten)
-- **PWA / Offline:** `vite-plugin-pwa` (Web App Manifest + Service Worker, `base: './'` für direktes Hosting über GitHub Pages)
+- **PWA / Offline:** `vite-plugin-pwa` (Web App Manifest + Service Worker, `base: '/Omae-SR4.01D/'` für Hosting über GitHub Pages)
 - **Persistenz:** Lokales `IndexedDB` (mit automatischem `localStorage`-Fallback) sowie defensiv validierter **JSON-Export & JSON-Import**
 - **Icons:** `lucide-react`
 
@@ -41,7 +41,7 @@ npm run lint     # Oxlint
 npm run build    # TypeScript-Prüfung + Produktions-Bundle inkl. Service Worker
 ```
 
-Durch `base: './'` in `vite.config.ts` lässt sich der erzeugte `dist/`-Ordner direkt über **GitHub Pages** unter beliebigem Repository-Pfad ausliefern.
+Durch `base: '/Omae-SR4.01D/'` in `vite.config.ts` wird die PWA passend zum Repository-Pfad gebaut. Der Workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) testet, lintet, baut und veröffentlicht `dist/` bei jedem Push auf `main` automatisch auf **GitHub Pages** (`https://zidahya.github.io/Omae-SR4.01D/`).
 
 ## Neue Module registrieren
 
